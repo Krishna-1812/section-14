@@ -1,0 +1,9 @@
+web/node_modules
+web/dist
+data
+.env
+.git
+tests
+**/__pycache__
+.pytest_cache
+docs
