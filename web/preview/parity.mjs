@@ -19,7 +19,7 @@ const real = async (path, method = "GET", body) => {
 };
 const sides = [real, mine.answer], ids = [{}, {}];
 let same = 0, bad = 0;
-const strip = (x) => Array.isArray(x) ? x.map(strip) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => !["id", "at", "created", "updated", "layout", "size", "paper", "now", "scans", "last_scan", "next_scan", "matter", "in_gmail"].includes(k)).map(([k, v]) => [k, strip(v)])) : x;
+const strip = (x) => Array.isArray(x) ? x.map(strip) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => !["id", "at", "created", "updated", "layout", "size", "paper", "now", "scans", "last_scan", "next_scan", "matter", "in_gmail", "app", "setup"].includes(k)).map(([k, v]) => [k, strip(v)])) : x;
 const noMail = (x) => { const y = strip(x); if (y?.events) y.events = y.events.filter((e) => !e.text.startsWith("An internal Gmail")).map((e) => e.text).sort(); return y; };
 const diff = (a, b, at = "") => { if (isDeepStrictEqual(a, b)) return []; if (a && b && typeof a === "object" && typeof b === "object") return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => diff(a[k], b[k], at + "." + k)); return [`${at}: real ${JSON.stringify(a)?.slice(0, 160)} | preview ${JSON.stringify(b)?.slice(0, 160)}`]; };
 async function both(what, path, method, body) {

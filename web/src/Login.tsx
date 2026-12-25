@@ -1,10 +1,28 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { api } from "./api";
 import { Engraving } from "./engrave";
 import { Sky } from "./scene";
 import { Icon, Lamp, useAct } from "./ui";
 
-export function Login({ demo, onIn }: { demo: boolean; onIn: () => void }) {
+/** What the person who hosts the site still has to fill in. No settings are shown, only whether they are there. */
+export type Setup = { done: { google: boolean; claude: boolean; people: boolean }; redirect: string };
+function ToDo({ s }: { s: Setup }) {
+  const [copied, set] = useState(false);
+  const item = (ok: boolean, title: string, body: React.ReactNode) => <li className={ok ? "ok" : ""}><i>{ok && <Icon n="check" size={16} />}</i><div><b>{title}</b>{ok ? <p>Done</p> : body}</div></li>;
+  return (
+    <section className="setup">
+      <h1>Almost ready</h1>
+      <p>Fill these in under Environment on your hosting page. The site restarts by itself, then your users can connect Gmail.</p>
+      <ul>
+        {item(s.done.google, "Google", <><p><code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>. Google asks for this redirect address:</p><div className="copy"><code>{s.redirect}</code><button className="btn" onClick={() => navigator.clipboard.writeText(s.redirect).then(() => set(true), () => {})}>{copied ? "Copied" : "Copy"}</button></div></>)}
+        {item(s.done.claude, "Claude", <p><code>ANTHROPIC_API_KEY</code>, from platform.claude.com.</p>)}
+        {item(s.done.people, "Who may sign in", <p><code>ALLOWED_EMAILS</code>, such as name@firm.com, or @firm.com for everyone there.</p>)}
+      </ul>
+    </section>
+  );
+}
+
+export function Login({ demo, setup, app, onIn }: { demo: boolean; setup?: Setup | null; app?: string; onIn: () => void }) {
   const { act, busy } = useAct();
   const dial = useRef<HTMLDivElement>(null);
   const problem = new URLSearchParams(location.search).get("problem");
@@ -14,17 +32,18 @@ export function Login({ demo, onIn }: { demo: boolean; onIn: () => void }) {
       <Engraving seed="section fourteen" live dial={dial} part={0.7} busy={!!busy} weight={1} />
       <nav className="top"><span className="brand">Section 14 Desk</span><Lamp /></nav>
       <div className="login-in">
-        <div className="login-body">
+        {setup ? <ToDo s={setup} /> : <div className="login-body">
           <h1>The papers arrive.<br />The draft is ready.</h1>
           <p className="lede">An agent checks your Gmail every hour, reads each client's papers and writes the Section 14 set in Hindi. You answer what the papers can't.</p>
           {problem && <p className="problem" role="alert"><Icon n="warn" /> {problem}</p>}
           <div className="row">
+            {app && <a className="btn paper big" href={app + "/auth/google"}><Icon n="mail" /> Connect Gmail</a>}
             {demo
-              ? <button className="btn paper big" disabled={!!busy} onClick={() => act("in", async () => { await api("/demo", "POST"); onIn(); })}>Open the demo</button>
+              ? <button className={"btn big " + (app ? "line" : "paper")} disabled={!!busy} onClick={() => act("in", async () => { await api("/demo", "POST"); onIn(); })}>Open the demo</button>
               : <a className="btn paper big" href="/auth/google"><Icon n="mail" /> Connect Gmail</a>}
             <p className="small">It saves drafts. It never sends email.</p>
           </div>
-        </div>
+        </div>}
         <div className="login-dial" ref={dial} aria-hidden="true">
           <div className="exhibit" lang="hi">
             <b>प्रार्थना-पत्र</b>

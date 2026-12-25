@@ -26,6 +26,8 @@ async def life(app):
     bad = config.problems()
     if bad:
         raise SystemExit("The app can't start yet:\n- " + "\n- ".join(bad))
+    if config.setup():
+        logging.warning("Not set up yet. Open %s to see what is missing.", config.BASE_URL)
     db.init()
     if config.DEMO_MODE:
         from . import demo
@@ -85,6 +87,8 @@ def idle(m):
 def auth_start(request: Request):
     if config.DEMO_MODE:
         return RedirectResponse("/")
+    if config.setup():
+        return RedirectResponse("/?problem=" + quote("This site isn't set up yet."))
     url, state, verifier = google.start()
     request.session["oauth"] = [state, verifier, int(time.time())]
     return RedirectResponse(url)
@@ -96,6 +100,8 @@ def auth_done(request: Request, code: str = "", state: str = "", error: str = ""
     back = lambda why: RedirectResponse("/?problem=" + quote(why))
     if error:
         return back("Google sign-in was cancelled.")
+    if config.setup():
+        return back("This site isn't set up yet.")
     if not want or not code or not secrets.compare_digest(want[0], state) or time.time() - want[2] > 900:
         return back("That sign-in link was too old. Please try again.")
     try:
@@ -156,7 +162,7 @@ def whoami(request: Request):
     try:
         u = me(request)
     except HTTPException:
-        return {"user": None, "demo": config.DEMO_MODE}
+        return {"user": None, "demo": config.DEMO_MODE, "setup": config.setup()}
     return {"user": {"email": u["email"], "name": u["name"]}, "demo": config.DEMO_MODE}
 
 

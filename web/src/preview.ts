@@ -2,6 +2,7 @@
  *  (web/preview/data.json) and follows the same rules as app/facts.py. Each visitor has their own copy, in their own tab.
  *  web/preview/parity.mjs plays the same steps here and on the real app, and compares the answers. */
 import recorded from "../preview/data.json";
+import site from "../preview/site.json";
 import type { Card, Check, Desk, Ev, Fact, Held, Matter as Sent, Question, Section, Settings } from "./api";
 
 type Matter = Omit<Sent, "questions"> & { questions: Question[] };
@@ -230,7 +231,7 @@ function put(b: Settings) {
 
 function run(path: string, method: string, body: any): unknown {
   const [, top, id, what] = path.split("/"), ok = { ok: true };
-  if (top === "me") return { user: s.in ? { email: "you@example.com", name: "Demo" } : null, demo: true };
+  if (top === "me") return { user: s.in ? { email: "you@example.com", name: "Demo" } : null, demo: true, app: site.app };
   if (top === "demo") { s.in = true; return ok; }
   if (path.startsWith("/signout")) { s = fresh(); return ok; } // signing out puts the preview back to its start
   if (!s.in) throw new Refuse("Please sign in.", 401);

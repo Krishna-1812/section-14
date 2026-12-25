@@ -1,0 +1,24 @@
+# Sets the app up on Render from this repository: https://render.com/deploy?repo=https://github.com/Krishna-1812/section-14
+services:
+  - type: web
+    name: section14-desk
+    runtime: docker
+    plan: 1c-2g # 1 CPU and 2 GB of memory, always on
+    region: singapore # the nearest region to India. It can't be changed later
+    healthCheckPath: /healthz
+    disk: # papers, drafts and Gmail access, all encrypted. With a disk, Render runs exactly one copy
+      name: desk-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: APP_SECRET # keep a safe copy. If it is lost, the saved papers can't be opened
+        generateValue: true
+      # Render asks for these four. Type "later" for any you don't have yet: the site then shows what is missing.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ALLOWED_EMAILS
+        sync: false

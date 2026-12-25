@@ -26,7 +26,7 @@ Everyone who opens a demo site shares the same demo desk, and it starts afresh e
 2. Under APIs & Services, turn on the **Gmail API**.
 3. Set up the consent screen (Google Auth Platform). For **Audience**:
    - **Internal**, if every user is in your own Google Workspace. This is the easy way. Google doesn't need to review the app.
-   - **External**, for anyone else. While the app is in "Testing", you can add up to 100 test users, and each must connect again every 7 days. To remove those limits Google must verify the app. That includes a paid security assessment, because the app reads Gmail.
+   - **External**, for anyone else. While the app is in "Testing", you add each user as a test user (up to 100), and each must connect again every 7 days. If you publish it ("In production") without verification, that 7-day limit goes, but users see a "Google hasn't verified this app" warning and the 100-user limit stays. Google allows that for fewer than 100 people you know personally. For a wider audience Google must verify the app, with a yearly security assessment, because it reads Gmail.
 4. Under **Data access**, add these scopes: `openid`, `email`, `profile`, `gmail.readonly`, `gmail.compose`.
 5. Under **Clients**, make a client of type **Web application**. As the redirect address, give your site address followed by `/auth/callback`, for example `https://section14.example.com/auth/callback`.
 6. Copy the client ID and client secret.
@@ -39,23 +39,23 @@ Make an API key at platform.claude.com, and set a monthly spend limit there. The
 
 ### 3. Hosting
 
-Pick a host that offers all of these:
+**Render (suggested).** `render.yaml` sets everything up: 2 GB of memory, always on, Singapore, and a private disk.
 
-- runs a Dockerfile
-- stays on all the time (free plans that sleep will miss the hourly check)
-- has a **permanent disk**, attached at `/data`
-- gives an https:// address
-- has 2 GB of memory
+1. Open https://render.com/deploy?repo=https://github.com/Krishna-1812/section-14 and sign up.
+2. Render asks for four settings. Type `later` for any you don't have yet.
+3. When it's live, open the site. It shows a setup page with what is still missing and the exact redirect address for Google.
+4. Fill in the rest under **Environment** in Render. The site restarts by itself.
+5. Copy the value of `APP_SECRET` from Render to a safe place.
 
-Run exactly **one** copy. The hourly clock lives inside it. Vercel and Netlify don't fit.
-
-Set the values listed in `.env.example` in the host's settings. If something is missing, the app won't start, and its log says what to fix.
+**Any other host** must run a Dockerfile, stay on all the time (free plans that sleep will miss the hourly check), have a **permanent disk** attached at `/data`, give an https:// address, and have 2 GB of memory. Set the values listed in `.env.example`. Run exactly **one** copy, because the hourly clock lives inside it. Vercel and Netlify don't fit.
 
 On your own server, copy `.env.example` to `.env`, fill it in, put an HTTPS proxy such as Caddy in front of port 8000, and run:
 
 ```bash
 docker compose up -d --build
 ```
+
+**The Connect Gmail button on the preview website** appears once the app has an address: put it in `web/preview/site.json`, such as `{ "app": "https://section14-desk.onrender.com" }`, then build the preview again (see the end of this page).
 
 ### 4. The DevLys font
 

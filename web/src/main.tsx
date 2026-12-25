@@ -8,12 +8,12 @@ import "@fontsource/tiro-devanagari-hindi/400.css";
 import "./styles.css";
 import { api, here } from "./api";
 import { ToastHost } from "./ui";
-import { Login } from "./Login";
+import { Login, Setup } from "./Login";
 import { DeskPage } from "./Desk";
 import { MatterPage } from "./Matter";
 import { SettingsPage } from "./Settings";
 
-type Me = { user: { email: string; name: string } | null; demo: boolean };
+type Me = { user: { email: string; name: string } | null; demo: boolean; setup?: Setup | null; app?: string };
 
 function App() {
   const [me, setMe] = useState<Me | null>(null);
@@ -28,7 +28,7 @@ function App() {
     return () => { removeEventListener("popstate", pop); removeEventListener("signed-out", out); };
   }, []);
   if (!me) return <div className="boot" />;
-  if (!me.user) return <Login demo={me.demo} onIn={load} />;
+  if (!me.user) return <Login demo={me.demo} setup={me.setup} app={me.app} onIn={load} />;
   const m = path.match(/^\/matter\/([0-9a-f]+)$/);
   return (
     <>
