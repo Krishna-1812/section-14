@@ -26,7 +26,7 @@ Everyone who opens a demo site shares the same demo desk, and it starts afresh e
 2. Under APIs & Services, turn on the **Gmail API**.
 3. Set up the consent screen (Google Auth Platform). For **Audience**:
    - **Internal**, if every user is in your own Google Workspace. This is the easy way. Google doesn't need to review the app.
-   - **External**, for anyone else. While the app is in "Testing", you add each user as a test user (up to 100), and each must connect again every 7 days. If you publish it ("In production") without verification, that 7-day limit goes, but users see a "Google hasn't verified this app" warning and the 100-user limit stays. Google allows that for fewer than 100 people you know personally. For a wider audience Google must verify the app, with a yearly security assessment, because it reads Gmail.
+   - **External**, for anyone else. While the app is in "Testing", you add each user as a test user (up to 100), and each must connect again every 7 days. If you publish it ("In production") without verification, that 7-day limit goes, but users see a "Google hasn't verified this app" warning and the 100-user limit stays. Google allows that for fewer than 100 people you know personally. To publish, Google asks for a home page and a privacy page on one domain: `privacy.html` is that page, and is served by both this app and the preview website. Google may refuse a github.io address there, and then you need a domain of your own. For a wider audience Google must verify the app, with a yearly security assessment, because it reads Gmail.
 4. Under **Data access**, add these scopes: `openid`, `email`, `profile`, `gmail.readonly`, `gmail.compose`.
 5. Under **Clients**, make a client of type **Web application**. As the redirect address, give your site address followed by `/auth/callback`, for example `https://section14.example.com/auth/callback`.
 6. Copy the client ID and client secret.
@@ -39,15 +39,17 @@ Make an API key at platform.claude.com, and set a monthly spend limit there. The
 
 ### 3. Hosting
 
-**Render (suggested).** `render.yaml` sets everything up: 2 GB of memory, always on, Singapore, and a private disk.
+**Railway (suggested).** It builds the `Dockerfile` by itself. Use the Hobby plan or higher.
 
-1. Open https://render.com/deploy?repo=https://github.com/Krishna-1812/section-14 and sign up.
-2. Render asks for four settings. Type `later` for any you don't have yet.
-3. When it's live, open the site. It shows a setup page with what is still missing and the exact redirect address for Google.
-4. Fill in the rest under **Environment** in Render. The site restarts by itself.
-5. Copy the value of `APP_SECRET` from Render to a safe place.
+1. New project, deploy from this GitHub repository.
+2. Add a **volume** to the service and mount it at `/data`. Turn on daily backups in the service's Backups tab.
+3. Under **Variables**, add `APP_SECRET` (a random text of 32 or more characters; keep a safe copy).
+4. Under **Settings**: region Southeast Asia (Singapore), healthcheck path `/healthz`, one replica, Serverless off. Then deploy.
+5. Under **Settings > Networking**, choose **Generate Domain**, then deploy once more so the app learns its address.
+6. Open the site. It shows a setup page with what is still missing and the exact redirect address for Google.
+7. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ANTHROPIC_API_KEY` and `ALLOWED_EMAILS` under Variables, and deploy.
 
-**Any other host** must run a Dockerfile, stay on all the time (free plans that sleep will miss the hourly check), have a **permanent disk** attached at `/data`, give an https:// address, and have 2 GB of memory. Set the values listed in `.env.example`. Run exactly **one** copy, because the hourly clock lives inside it. Vercel and Netlify don't fit.
+**Any other host** must run a Dockerfile, stay on all the time (free plans that sleep will miss the hourly check), have a **permanent disk** attached at `/data`, give an https:// address, and have 2 GB of memory. Set the values listed in `.env.example`. Run exactly **one** copy, because the hourly clock lives inside it. Vercel doesn't fit as the app is built: its functions keep no files and stop after a few minutes.
 
 On your own server, copy `.env.example` to `.env`, fill it in, put an HTTPS proxy such as Caddy in front of port 8000, and run:
 
@@ -55,7 +57,7 @@ On your own server, copy `.env.example` to `.env`, fill it in, put an HTTPS prox
 docker compose up -d --build
 ```
 
-**The Connect Gmail button on the preview website** appears once the app has an address: put it in `web/preview/site.json`, such as `{ "app": "https://section14-desk.onrender.com" }`, then build the preview again (see the end of this page).
+**The Connect Gmail button on the preview website** appears once the app has an address: put it in `web/preview/site.json`, such as `{ "app": "https://section14-desk.up.railway.app" }`, then build the preview again (see the end of this page).
 
 ### 4. The DevLys font
 

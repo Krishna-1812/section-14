@@ -5,18 +5,21 @@ import { Sky } from "./scene";
 import { Icon, Lamp, useAct } from "./ui";
 
 /** What the person who hosts the site still has to fill in. No settings are shown, only whether they are there. */
-export type Setup = { done: { google: boolean; claude: boolean; people: boolean }; redirect: string };
+export type Setup = { done: { google: boolean; claude: boolean; people: boolean; disk?: boolean }; redirect: string };
 function ToDo({ s }: { s: Setup }) {
   const [copied, set] = useState(false);
+  // Right after a host gives the site its address, the app may not know it until its next restart.
+  const redirect = s.redirect.includes("//localhost") ? location.origin + "/auth/callback" : s.redirect;
   const item = (ok: boolean, title: string, body: React.ReactNode) => <li className={ok ? "ok" : ""}><i>{ok && <Icon n="check" size={16} />}</i><div><b>{title}</b>{ok ? <p>Done</p> : body}</div></li>;
   return (
     <section className="setup">
       <h1>Almost ready</h1>
-      <p>Fill these in under Environment on your hosting page. The site restarts by itself, then your users can connect Gmail.</p>
+      <p>Fill these in under Variables on your hosting page, then deploy. After that, your users can connect Gmail.</p>
       <ul>
-        {item(s.done.google, "Google", <><p><code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>. Google asks for this redirect address:</p><div className="copy"><code>{s.redirect}</code><button className="btn" onClick={() => navigator.clipboard.writeText(s.redirect).then(() => set(true), () => {})}>{copied ? "Copied" : "Copy"}</button></div></>)}
+        {s.done.disk === false && item(false, "Storage", <p>Add a volume to this service and mount it at <code>/data</code>. Without it, every update wipes the papers and drafts.</p>)}
+        {item(s.done.google, "Google", <><p><code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>. Google asks for this redirect address:</p><div className="copy"><code>{redirect}</code><button className="btn" onClick={() => navigator.clipboard.writeText(redirect).then(() => set(true), () => {})}>{copied ? "Copied" : "Copy"}</button></div></>)}
         {item(s.done.claude, "Claude", <p><code>ANTHROPIC_API_KEY</code>, from platform.claude.com.</p>)}
-        {item(s.done.people, "Who may sign in", <p><code>ALLOWED_EMAILS</code>, such as name@firm.com, or @firm.com for everyone there.</p>)}
+        {item(s.done.people, "Who may sign in", <p><code>ALLOWED_EMAILS</code>, the full address of each person, separated by commas. For a whole company, use @firm.com.</p>)}
       </ul>
     </section>
   );
@@ -41,7 +44,7 @@ export function Login({ demo, setup, app, onIn }: { demo: boolean; setup?: Setup
             {demo
               ? <button className={"btn big " + (app ? "line" : "paper")} disabled={!!busy} onClick={() => act("in", async () => { await api("/demo", "POST"); onIn(); })}>Open the demo</button>
               : <a className="btn paper big" href="/auth/google"><Icon n="mail" /> Connect Gmail</a>}
-            <p className="small">It saves drafts. It never sends email.</p>
+            <p className="small">It saves drafts. It never sends email. <a href={import.meta.env.BASE_URL + "privacy.html"}>Privacy</a></p>
           </div>
         </div>}
         <div className="login-dial" ref={dial} aria-hidden="true">
