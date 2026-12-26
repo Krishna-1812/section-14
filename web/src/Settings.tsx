@@ -18,12 +18,18 @@ export function SettingsPage({ demo }: { demo: boolean }) {
       <main className="settings">
         <section>
           <h2>Gmail</h2>
+          {demo ? <>
+            <p><b>This is a demo, so your own Gmail can't be connected here.</b></p>
+            <p className="muted">It uses a made-up mailbox. To see it work, go back to the desk and press <b>Check now</b>. On your own site, a Connect Gmail button appears here.</p>
+            <div className="row"><button className="btn solid" onClick={() => go("/")}>Back to the desk</button></div>
+          </> : <>
           <p>{s.gmail === "on" ? <>Connected as <b>{s.email}</b>.</> : s.gmail === "reconnect" ? "Google ended the connection. Connect again to go on." : "Not connected."}</p>
           <p className="muted">Google's permission is called “manage drafts and send emails”, because Google has no drafts-only choice. This app has no code that sends.</p>
           <div className="row">
             {s.gmail !== "on" && <a className="btn solid" href="/auth/google"><Icon n="mail" /> Connect Gmail</a>}
             {s.gmail !== "off" && <button className="btn" onClick={() => setAsk(true)}>Disconnect</button>}
           </div>
+          </>}
         </section>
         <section>
           <h2>Clients to watch</h2>
